@@ -12,7 +12,7 @@ An Android-first personal agent that can help plan and carry out developer tasks
 
 ## Build the starter APK
 
-The project uses Kotlin, Jetpack Compose, and Gradle. With JDK 17+ and Android SDK Platform 37 installed:
+The project uses Kotlin, Jetpack Compose, and Gradle. With JDK 17+ and Android SDK Platform 36 installed:
 
 ```sh
 ./gradlew lintDebug assembleDebug
@@ -20,7 +20,7 @@ The project uses Kotlin, Jetpack Compose, and Gradle. With JDK 17+ and Android S
 
 With an emulator already running, also run `./gradlew connectedDebugAndroidTest`. The first build should be installed and checked on a physical Android device before adding workspace or Termux integration.
 
-The starter uses application ID `ai.xynnyx.app`, minimum API 24, target API 36, and compile API 37 as provisional build settings. Confirm these before any public release.
+The starter uses application ID `ai.xynnyx.app`, minimum API 24, target API 36, and compile API 36 as provisional build settings. Confirm these before any public release.
 
 Pull requests run the Android CI workflow, which builds, lints, runs Compose UI tests on an emulator, and uploads a debug APK. Request a separate Copilot code review on the pull request if your account has access; its availability and usage limits depend on your plan. No AI API key is used by CI. See [the Android reviewer contract](docs/ANDROID_REVIEWER.md).
 
