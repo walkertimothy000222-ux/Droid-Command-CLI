@@ -1,29 +1,42 @@
 # Xynnyx.ai MVP project plan
 
-**Status:** Draft; oversight returned `REVISE`, pending human decisions  
-**Product shape:** Android-first, Termux-backed personal coding agent  
+**Status:** Draft; the prior oversight review returned `REVISE`; this updated plan awaits a fresh review and human approval
+**Product shape:** Android-first personal coding agent with a dashboard-led workflow and optional Termux/CLI tools
 **Decision gate:** No implementation task should expand beyond this MVP without an approved plan update.
 
 **Artifact goal:** Build a self-authored Android APK and distribute it directly, without Google Play. This is a build-and-release requirement, not a Play Store submission plan.
 
 ## Product intent
 
-Help a developer move from an idea to a reviewed code change on an Android device. The agent can break work into tasks, work in a project folder selected by the user, and propose coding actions. A separate oversight reviewer checks the plan before execution. A deterministic policy layer and the user control what actually runs.
+Help a developer move from an idea to a reviewed code change on an Android device. The app opens to a personalized overview of user-selected projects, active work, reminders, pending approvals, and available tools. The terminal is one optional tool—not the app's home screen or core interaction model. A prominent new-task flow turns a goal into a reviewable task plan, then proposes bounded changes in a project folder selected by the user. A separate oversight reviewer checks the plan; a deterministic policy layer and the user control every change.
 
-The goal is not to make a phone an unrestricted autonomous computer. It is to make a small, capable, understandable developer cockpit.
+The goal is not to make a phone an unrestricted autonomous computer. It is to make a free-by-default, understandable Android developer cockpit whose core planning and project workflow does not require a paid provider or a terminal session. No paid API or subscription is required for the MVP; any optional external service must be disabled until selected, with data sharing and possible cost disclosed first.
+
+## Dashboard and navigation
+
+The dashboard is the primary entry point. Its personalized overview is based only on projects, tasks, reminders, and preferences the user has selected or entered; it does not scan the device or silently profile the user.
+
+- **Overview:** current focus, active projects, in-app due-date reminders, and recent task status.
+- **Needs your attention:** plans awaiting review, proposed edits awaiting approval, and blocked or failed work.
+- **Projects and tasks:** user-selected workspaces and their task graphs.
+- **Tools:** launch or inspect available tools, including the optional Termux command handoff. Tools are not automatically connected or granted permissions.
+- **New task:** always easy to reach; starts the planning and review flow.
+
+The first release may display due dates and reminders in the app. Scheduled notifications and unattended background work are separate capabilities and remain out of scope until separately reviewed.
 
 ## MVP users and core flow
 
 **Primary user:** A developer who wants to inspect and make bounded changes to a project from Android using Termux.
 
-1. The user selects a project workspace and enters a task.
-2. The planner returns a structured plan: steps, files/resources, tools, expected changes, risks, and required approvals.
-3. The read-only oversight reviewer checks the plan and returns findings; it cannot change the plan or perform actions.
-4. The user reviews and accepts or edits the plan.
-5. The policy engine checks each proposed action against the approved scope and current rules.
-6. The app applies only user-approved file changes in the selected workspace and presents command handoffs for the user to run in Termux.
-7. The app shows a diff, user-provided command results, and remaining tasks; the user approves further changes individually.
-8. The task manager records status and dependencies. Only reusable, user-approved preferences may be saved.
+1. The user opens the dashboard, chooses a project/workspace, and starts a task.
+2. The planner drafts a task graph with completion criteria, ordered steps and dependencies, likely files/tools, data flows, risks, and approvals needed. It has no execution authority.
+3. The read-only oversight reviewer checks the draft and returns findings; it cannot edit the plan, create approvals, or perform actions. A `REVISE` verdict with blockers sends the draft back for changes; it cannot proceed to execution.
+4. Once blockers are resolved and the reviewer marks the plan `READY_FOR_HUMAN_REVIEW`, the user reviews it, changes it if needed, and explicitly accepts a specific plan version. That verdict is not approval; only the user can accept the plan.
+5. The policy engine checks each action against that accepted plan, the selected workspace, current permissions, and default-deny rules.
+6. For a code change, the app proposes a patch without writing it, then shows the exact diff, target, expected effects, and recovery information. The user explicitly approves or rejects that exact patch.
+7. After approval, the app applies only the approved patch in scope, verifies the resulting files/diff, and reports success or failure. If scope, target, or patch changes, stop and return to review and approval.
+8. For command-line work, the app shows the exact command and working directory as a separate user-initiated handoff; the user copies/runs it in Termux and returns results. Xynnyx does not execute it in the first prototype.
+9. The dashboard and task manager show status, dependencies, due dates, and next actions. Only reusable, user-approved preferences may be saved.
 
 The workflow is a reviewed task graph: steps and dependencies are visible before execution. If execution discovers a new step, tool, target, or side effect not in the accepted plan, pause and request a new plan review and approval.
 
@@ -32,12 +45,15 @@ The workflow is a reviewed task graph: steps and dependencies are visible before
 ### Included
 
 - Android app shell and a technical spike for safe workspace access and a user-driven Termux handoff.
+- Dashboard-led home screen with project/task overview, in-app due-date reminders, attention items, and a tools area.
 - One user-selected project workspace; no access to the whole device by default.
-- Read-only project inspection, structured task planning, and change proposals.
+- Read-only project inspection, structured task planning with dependencies and completion criteria, and change proposals.
 - Explicit diff/command previews before file writes or state-changing commands.
+- Per-change approval with the exact patch, target, expected effects, and recoverability shown before any write.
 - Command handoff only: show the exact prepared command and working directory; the user copies it, switches to Termux, and runs it themselves.
 - No command execution from the app in the first prototype. A direct Termux bridge is a later design decision, not an implied permission.
 - Task list with status and dependencies. Scheduling is a plan field only until reliable Android execution is proven.
+- Dashboard reminders are informational/in-app in the MVP; scheduled notifications and recurring background work are not included.
 - Read-only plan oversight reviewer with a fixed review format and severity levels.
 - Deterministic policy evaluation with default-deny behavior and a minimal audit trail of decisions, not private reasoning.
 - User-visible, editable preferences; no silent profiling or automatic long-term memory in the MVP.
@@ -70,9 +86,9 @@ These are possible modules, not promises or MVP scope. Each needs its own plan r
 
 ## Proposed architecture
 
-These are component boundaries, not locked technology choices.
+These are component boundaries; the native Android stack is selected for the initial build.
 
-- **Android shell:** workspace selection, task views, plan/diff review, approvals, and permission explanations.
+- **Android shell and dashboard:** personalized project/task overview, attention queue, new-task entry point, tool navigation, plan/diff review, approvals, and permission explanations. Terminal is a tool surface, not the default shell.
 - **Planner:** converts a request into a typed plan; proposes tools but has no direct execution authority.
 - **Oversight reviewer:** separate read-only review of the proposed plan (see `OVERSIGHT_REVIEWER.md`).
 - **Policy engine:** deterministic rule tree that allows, denies, or requires confirmation for each action (see `POLICY_RULE_TREE.md`).
@@ -103,17 +119,34 @@ These are concrete defaults for review, not yet user-approved:
 - The app executes no commands in the first prototype. Direct command execution, package installation, network access, and system changes remain disabled unless a later plan explicitly enables and reviews them.
 - File edits are proposals first. On approval, apply only the exact reviewed patch within the selected workspace; create a recoverable backup and verify the resulting diff. If the selected Android storage provider cannot enforce these constraints, keep writes disabled.
 
-The oversight review identified approval binding, command execution boundaries, and the initial model-provider path as blockers to implementation. The user chose manual Termux handoff for the first prototype and a provider interface with model selection deferred; use a stub and make no model calls during the Termux prototype. The Android/Termux path mapping, cancellation, crash recovery, and audit-retention behavior remain technical-spike questions.
+The oversight review identified approval binding, command execution boundaries, and the initial model-provider path as blockers to implementation. The user chose manual Termux handoff for the first prototype, a provider interface with model selection deferred, and Kotlin with Jetpack Compose for the Android app. Use a stub and make no model calls during the Termux prototype. Android workspace/provider behavior, cancellation, crash recovery, patch backup and restore, and audit-retention behavior remain technical-spike questions.
+
+## Approval-gated edit lifecycle
+
+1. **Draft:** The planner proposes a patch against files in the selected workspace. No file is changed.
+2. **Review:** The oversight reviewer checks the task plan, while deterministic policy checks scope and permissions. If the verdict is `REVISE` with blockers, return to drafting; a `READY_FOR_HUMAN_REVIEW` verdict still requires explicit user acceptance. The reviewer can only report findings.
+3. **Preview:** Show the complete diff, workspace-relative targets, expected side effects, and what recovery is available. If a safe backup/restore path cannot be established for the chosen storage provider, disable writes.
+4. **Approve:** Require a fresh, explicit, single-use approval for that exact patch and target. Bind it to the user session, workspace grant, policy version, action, patch hash, and relevant input version; expire it after five minutes. Any change invalidates approval.
+5. **Apply and verify:** Apply only the approved patch, read back the affected files, and verify the resulting diff. Do not apply a different or partial patch as a success-shaped fallback.
+6. **Report or recover:** Show the actual result. On failure or interruption, preserve the original where possible, report partial state plainly, and offer the documented recovery path. Never claim completion if verification failed.
+
+Approval authorizes only the displayed file patch; it does not authorize a shell command, package install, network request, or another edit. Such work needs its own plan membership, policy decision, and user action. The backup location and recovery guarantee must be decided through the workspace technical spike before writes are enabled.
+
+## Android build and code-review gate
+
+- Every pull request and push to `main` runs Android lint, Compose UI tests on an emulator, and a debug APK build in GitHub Actions; the APK is retained as a short-lived artifact. The workflow uses read-only repository permissions and no model API key.
+- A separate Android-focused reviewer follows `docs/ANDROID_REVIEWER.md` and `.github/copilot-instructions.md`. Copilot review may be requested on a pull request if available to the account; it is advisory and may have plan limits.
+- Require green CI and human approval before merging. Review findings must cite concrete file/line evidence, and unresolved behavior must be marked for emulator/device testing. No reviewer can guarantee that code has zero defects.
 
 ## Milestones
 
-1. **Documentation and plan review:** verify platform constraints, agree on MVP, threat boundaries, oversight contract, and proposed native Kotlin/Compose stack.
-2. **APK build foundation:** choose a pinned Android toolchain, build a minimal self-authored app, sign a development APK, and install it manually on an emulator and target device.
-3. **Workspace/Termux feasibility:** prove user-selected workspace access and clear command handoff (show/copy, manual run, user returns output) without command-execution permission.
-4. **Read-only prototype:** choose workspace, list/read files, create tasks, produce a plan, and run the reviewer without executing commands.
-5. **Approval-gated edits:** propose a patch, show diff, approve once, apply inside the workspace, and retain a recoverable backup.
+1. **Documentation and plan review:** verify platform constraints, dashboard scope, task-planning flow, approval contract, code-review gate, and out-of-scope capabilities.
+2. **Minimal APK foundation:** use native Kotlin, Jetpack Compose, and Gradle; pin the toolchain after documentation review; build on a workstation or CI runner and install a self-authored debug APK manually on an emulator and target device. An on-device Termux build is a separate experiment, not a prerequisite.
+3. **Workspace and handoff feasibility:** test user-selected workspace access, cancellation, path/symlink boundaries, and the dashboard's user-driven Termux handoff (show/copy, manual run, user returns output) without command-execution permission.
+4. **Dashboard and read-only planning:** implement the dashboard, project selection, task list, structured plans, and read-only oversight review; no file writes or command execution.
+5. **Approval-gated edits:** prove the full draft-review-preview-approve-apply-verify-recover lifecycle. Keep writes disabled until workspace scoping and backup/recovery are reliable.
 6. **Release rehearsal:** produce a signed release APK, verify signature/checksum, test clean install and same-signer upgrade, and rehearse direct distribution without Play Store.
-7. **Hardening:** test path traversal, symlinks, permission denial, process death, timeouts, stale approvals, and interrupted operations.
+7. **Hardening:** test path traversal, symlinks, permission denial, process death, timeouts, stale approvals, and interrupted edits.
 
 Accessibility, browser, media, and other device tools may be considered later as separate opt-in modules with their own plan review and permission model.
 
@@ -133,12 +166,13 @@ Accessibility, browser, media, and other device tools may be considered later as
 
 ## Open decisions for review
 
-- Is the proposed native Kotlin/Jetpack Compose stack acceptable, or should we compare alternatives?
-- What workspace access and command handoff UX can be delivered safely without direct Termux command execution?
+- Which Android workspace access mechanism provides the required scope and reliable read/write behavior?
+- Where should edit backups live, and what recovery promise is realistic on the chosen storage provider?
+- What should happen to partial edits if Android kills the app during an apply operation?
+- What audit-metadata retention period is appropriate, and how should users inspect/delete it?
+- How should the dashboard rank projects, reminders, pending approvals, and tools without silently profiling the user?
 - After the Termux prototype, which single provider should the adapter support first, and what project data may be sent?
 - After validating the manual handoff, is a direct Termux bridge worth the extra permission and attack surface?
-- Should task/action metadata be local-only with a 30-day default retention and user deletion, or use another policy?
-- Where should edit backups live, and what recovery promise is realistic on the chosen Termux bridge?
 - Which later feature is most valuable: GitHub workflow, browser research, accessibility, or media tools?
 
 ## Main risks
