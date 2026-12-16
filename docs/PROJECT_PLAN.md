@@ -4,6 +4,8 @@
 **Product shape:** Android-first, Termux-backed personal coding agent  
 **Decision gate:** No implementation task should expand beyond this MVP without an approved plan update.
 
+**Artifact goal:** Build a self-authored Android APK and distribute it directly, without Google Play. This is a build-and-release requirement, not a Play Store submission plan.
+
 ## Product intent
 
 Help a developer move from an idea to a reviewed code change on an Android device. The agent can break work into tasks, work in a project folder selected by the user, and propose coding actions. A separate oversight reviewer checks the plan before execution. A deterministic policy layer and the user control what actually runs.
@@ -81,6 +83,15 @@ These are component boundaries, not locked technology choices.
 
 The planner, reviewer, policy engine, and executor should have separate interfaces and permissions. Prompt instructions are not a security boundary; enforce permissions in code and at the Android/Termux boundary.
 
+## Research and source-use approach
+
+- Learn from official Android/Termux documentation, maintained open-source projects, and technical articles; record only findings that affect architecture, permissions, reliability, or release safety in `RESEARCH_SOURCEBOOK.md`.
+- Do not copy code or assets from reference projects. Implement Xynnyx independently. Any future dependency requires a separate license, maintenance, security, and necessity review.
+- Label sources as reviewed or queued. Do not treat an unreviewed link or an agent summary as verified fact.
+- Begin with a minimal Android shell that builds and installs as an APK before layering in the agent. Pin the JDK, Gradle wrapper, Android Gradle Plugin, SDK, and Build Tools after the documentation review.
+- **Proposed stack, pending review:** native Kotlin with Jetpack Compose and Gradle. This keeps Android permission/UI behavior explicit and avoids introducing a cross-platform layer for an Android-only first release.
+- For direct distribution, keep release signing material out of Git, verify the artifact signature and checksum, and preserve the same signing identity for updates. The exact Android-version sideload and update instructions need source verification before release.
+
 ## Proposed approval and execution contract
 
 These are concrete defaults for review, not yet user-approved:
@@ -96,12 +107,13 @@ The oversight review identified approval binding, command execution boundaries, 
 
 ## Milestones
 
-1. **Plan review:** agree on MVP, threat boundaries, and oversight contract.
-2. **Termux feasibility spike:** prove a user-selected workspace and clear command handoff (show/copy, manual run, user returns output) without a command-execution permission.
-3. **Read-only prototype:** choose workspace, list/read files, create tasks, produce a plan, and run the reviewer without executing commands.
-4. **Approval-gated edits:** propose a patch, show diff, approve once, apply inside the workspace, and retain a recoverable backup.
-5. **Command handoff:** offer only readable, previewed command recipes; the user manually runs them in Termux and decides what output to share back.
-6. **Hardening:** test path traversal, symlinks, permission denial, process death, timeouts, stale approvals, and interrupted operations.
+1. **Documentation and plan review:** verify platform constraints, agree on MVP, threat boundaries, oversight contract, and proposed native Kotlin/Compose stack.
+2. **APK build foundation:** choose a pinned Android toolchain, build a minimal self-authored app, sign a development APK, and install it manually on an emulator and target device.
+3. **Workspace/Termux feasibility:** prove user-selected workspace access and clear command handoff (show/copy, manual run, user returns output) without command-execution permission.
+4. **Read-only prototype:** choose workspace, list/read files, create tasks, produce a plan, and run the reviewer without executing commands.
+5. **Approval-gated edits:** propose a patch, show diff, approve once, apply inside the workspace, and retain a recoverable backup.
+6. **Release rehearsal:** produce a signed release APK, verify signature/checksum, test clean install and same-signer upgrade, and rehearse direct distribution without Play Store.
+7. **Hardening:** test path traversal, symlinks, permission denial, process death, timeouts, stale approvals, and interrupted operations.
 
 Accessibility, browser, media, and other device tools may be considered later as separate opt-in modules with their own plan review and permission model.
 
@@ -121,7 +133,7 @@ Accessibility, browser, media, and other device tools may be considered later as
 
 ## Open decisions for review
 
-- Which Android UI stack should be used?
+- Is the proposed native Kotlin/Jetpack Compose stack acceptable, or should we compare alternatives?
 - What workspace access and command handoff UX can be delivered safely without direct Termux command execution?
 - After the Termux prototype, which single provider should the adapter support first, and what project data may be sent?
 - After validating the manual handoff, is a direct Termux bridge worth the extra permission and attack surface?
