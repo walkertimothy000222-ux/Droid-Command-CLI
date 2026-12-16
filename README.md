@@ -2,7 +2,7 @@
 
 An Android-first personal agent that can help plan and carry out developer tasks through Termux, with a human-readable plan and explicit approval gates.
 
-**Stage:** MVP plan is under review. The first oversight pass returned `REVISE`; provider choice and execution/approval details remain open. No device-control or broad-access features are enabled or promised.
+**Stage:** MVP plan is under review. The first oversight pass returned `REVISE`; provider strategy is to use an interface and defer model selection until the Termux prototype. No model calls or device-control features are enabled in that prototype.
 
 ## First milestone
 

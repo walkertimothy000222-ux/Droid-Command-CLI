@@ -74,6 +74,7 @@ These are component boundaries, not locked technology choices.
 - **Oversight reviewer:** separate read-only review of the proposed plan (see `OVERSIGHT_REVIEWER.md`).
 - **Policy engine:** deterministic rule tree that allows, denies, or requires confirmation for each action (see `POLICY_RULE_TREE.md`).
 - **Termux adapter:** narrow bridge for approved commands and workspace operations. The exact integration must be selected by a compatibility/security spike; do not assume that a normal Android app can freely control Termux.
+- **Model adapter:** provider interface with a deterministic stub during the Termux feasibility prototype. The user chose to defer selecting a real provider until the prototype is proven; send no project content to a model during that spike.
 - **Capability catalog:** future registry of tool/agent adapters with declared permissions, data flows, side effects, and confirmation needs. Nothing is connected or enabled merely because it appears in the catalog.
 - **Task store:** local task status, dependencies, timestamps, and user-approved settings. Keep secrets in platform-appropriate secure storage, not task records or Git.
 
@@ -90,7 +91,7 @@ These are concrete defaults for review, not yet user-approved:
 - Other command execution, package installation, network access, and system changes are denied in the MVP. A later plan may add individual commands after reviewing their exact effects and test coverage.
 - File edits are proposals first. On approval, apply only the exact reviewed patch within the selected workspace; create a recoverable backup and verify the resulting diff. If the Termux bridge cannot enforce these constraints, keep writes disabled.
 
-The oversight review identified approval binding, an explicit command allowlist, and the initial model-provider path as blockers to implementation. The defaults above address the first two for human review; the provider remains undecided. The Android/Termux path mapping, cancellation, crash recovery, and audit-retention behavior remain technical-spike questions.
+The oversight review identified approval binding, an explicit command allowlist, and the initial model-provider path as blockers to implementation. The defaults above address the first two for human review. The user chose a provider interface with model selection deferred until after the Termux prototype; use a stub and make no model calls during that prototype. The Android/Termux path mapping, cancellation, crash recovery, and audit-retention behavior remain technical-spike questions.
 
 ## Milestones
 
@@ -119,7 +120,7 @@ Accessibility, browser, media, and other device tools may be considered later as
 
 - Which Android UI stack should be used?
 - Which official Termux integration is the best-supported bridge for the target devices?
-- Which single model provider should the first provider adapter support? Hosted, local, and multi-provider are distinct cost/privacy/implementation choices.
+- After the Termux prototype, which single provider should the adapter support first, and what project data may be sent?
 - Does the proposed exact read-only command allowlist meet the MVP needs?
 - Should task/action metadata be local-only with a 30-day default retention and user deletion, or use another policy?
 - Where should edit backups live, and what recovery promise is realistic on the chosen Termux bridge?
