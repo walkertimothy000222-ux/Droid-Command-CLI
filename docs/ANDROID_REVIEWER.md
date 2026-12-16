@@ -42,4 +42,4 @@ Use `REVISE` for confirmed defects, scope violations, or unresolved high-impact 
 
 The repository includes these instructions for a Copilot code review when that feature is available to the account: open a pull request and request the review in GitHub. Availability and usage limits depend on the account plan. The Android CI workflow does not call an AI provider and requires no API key; when AI review is unavailable, use a separate read-only reviewer manually. Never add a paid model API to CI without explicit approval.
 
-The CI job provides deterministic build, lint, and emulator UI-test checks and uploads a debug APK. It cannot prove the absence of bugs or replace testing on a physical device.
+The CI job provides deterministic build and lint checks and uploads a debug APK. Compose UI tests can be run with an attached emulator, but are not part of hosted CI because the available Linux runner cannot boot the emulator reliably. CI cannot prove the absence of bugs or replace testing on a physical device.

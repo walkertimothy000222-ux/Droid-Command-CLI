@@ -2,7 +2,7 @@
 
 An Android-first personal agent that can help plan and carry out developer tasks through Termux, with a human-readable plan and explicit approval gates.
 
-**Stage:** Minimal Android dashboard shell scaffolded; APK build and device install are not yet verified. The Android CI workflow is configured but has not yet run remotely. The project plan remains under review. Provider strategy is a replaceable interface with model selection deferred; this shell makes no model calls and has no workspace, network, or device-control access.
+**Stage:** Minimal Android dashboard shell scaffolded; device install is not yet verified. The Android CI workflow builds, lints, and packages a debug APK. The project plan remains under review. Provider strategy is a replaceable interface with model selection deferred; this shell makes no model calls and has no workspace, network, or device-control access.
 
 ## Current shell
 
@@ -18,11 +18,11 @@ The project uses Kotlin, Jetpack Compose, and Gradle. With JDK 17+ and Android S
 ./gradlew lintDebug assembleDebug
 ```
 
-With an emulator already running, also run `./gradlew connectedDebugAndroidTest`. The first build should be installed and checked on a physical Android device before adding workspace or Termux integration.
+With an emulator already running, also run `./gradlew connectedDebugAndroidTest` to execute the Compose UI tests. Emulator tests are not part of hosted CI because the available Linux runner cannot boot the Android emulator reliably. The first build should be installed and checked on a physical Android device before adding workspace or Termux integration.
 
 The starter uses application ID `ai.xynnyx.app`, minimum API 24, target API 36, and compile API 36 as provisional build settings. Confirm these before any public release.
 
-Pull requests run the Android CI workflow, which builds, lints, runs Compose UI tests on an emulator, and uploads a debug APK. Request a separate Copilot code review on the pull request if your account has access; its availability and usage limits depend on your plan. No AI API key is used by CI. See [the Android reviewer contract](docs/ANDROID_REVIEWER.md).
+Pull requests run the Android CI workflow, which builds, lints, and uploads a debug APK. Request a separate Copilot code review on the pull request if your account has access; its availability and usage limits depend on your plan. No AI API key is used by CI. See [the Android reviewer contract](docs/ANDROID_REVIEWER.md).
 
 ## Design documents
 

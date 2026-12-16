@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build, lint, emulator UI tests, APK
+    name: Build, lint, APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -39,18 +39,8 @@ jobs:
       - name: Install Android SDK components
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Build, lint, and test on an Android emulator
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
-        with:
-          api-level: 36
-          target: aosp_atd
-          arch: x86_64
-          profile: pixel_7
-          cores: 4
-          ram-size: 4096M
-          script: ./gradlew --no-daemon lintDebug connectedDebugAndroidTest assembleDebug
+      - name: Build and lint
+        run: ./gradlew --no-daemon lintDebug assembleDebug
 
       - name: Upload debug APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

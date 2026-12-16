@@ -4,7 +4,7 @@
 
 ## Verification
 
-- [ ] Android CI passes (build, lint, and emulator UI tests)
+- [ ] Android CI passes (build, lint, and APK packaging)
 - [ ] An independent Android review was requested, or its unavailability is noted
 - [ ] Device/emulator testing is recorded when the change affects runtime behavior
 - [ ] No secrets, broad permissions, or unapproved capabilities were added
