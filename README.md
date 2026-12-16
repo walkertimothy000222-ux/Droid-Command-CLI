@@ -6,7 +6,7 @@ An Android-first personal agent that can help plan and carry out developer tasks
 
 ## First milestone
 
-- Coding help in a user-selected project workspace, backed by Termux.
+- Coding help in a user-selected project workspace, with commands prepared for the user to run in Termux.
 - A task manager for plans, dependencies, and progress.
 - A separate, read-only oversight reviewer that checks plans for scope, risk, permissions, and missing steps.
 - A deterministic policy/rule tree that gates tool actions; the user, not either agent, grants approval.
@@ -17,7 +17,7 @@ An Android-first personal agent that can help plan and carry out developer tasks
 - [Plan oversight reviewer](docs/OVERSIGHT_REVIEWER.md)
 - [Permission and rule tree](docs/POLICY_RULE_TREE.md)
 
-The proposed integration and implementation stack remain open until the MVP plan is reviewed. Accessibility automation, broad file access, media editing, general browser actions, and battery setting changes are explicitly outside the first milestone.
+The first prototype will not execute commands through Termux; it will show/copy a prepared command for the user to run. A direct Termux bridge can be evaluated later. Accessibility automation, broad file access, media editing, general browser actions, and battery setting changes are explicitly outside the first milestone.
 
 ## Safety stance
 

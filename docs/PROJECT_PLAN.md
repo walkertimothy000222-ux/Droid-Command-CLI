@@ -19,8 +19,8 @@ The goal is not to make a phone an unrestricted autonomous computer. It is to ma
 3. The read-only oversight reviewer checks the plan and returns findings; it cannot change the plan or perform actions.
 4. The user reviews and accepts or edits the plan.
 5. The policy engine checks each proposed action against the approved scope and current rules.
-6. The executor performs only permitted actions through the Termux integration.
-7. The app shows a diff, command results, and remaining tasks; the user approves further changes individually.
+6. The app applies only user-approved file changes in the selected workspace and presents command handoffs for the user to run in Termux.
+7. The app shows a diff, user-provided command results, and remaining tasks; the user approves further changes individually.
 8. The task manager records status and dependencies. Only reusable, user-approved preferences may be saved.
 
 The workflow is a reviewed task graph: steps and dependencies are visible before execution. If execution discovers a new step, tool, target, or side effect not in the accepted plan, pause and request a new plan review and approval.
@@ -29,11 +29,12 @@ The workflow is a reviewed task graph: steps and dependencies are visible before
 
 ### Included
 
-- Android app shell and a technical spike for a supported Termux command bridge.
+- Android app shell and a technical spike for safe workspace access and a user-driven Termux handoff.
 - One user-selected project workspace; no access to the whole device by default.
 - Read-only project inspection, structured task planning, and change proposals.
 - Explicit diff/command previews before file writes or state-changing commands.
-- A small, documented command allowlist for safe inspection; unknown commands are denied in the MVP rather than passed to a shell for interpretation.
+- Command handoff only: show the exact prepared command and working directory; the user copies it, switches to Termux, and runs it themselves.
+- No command execution from the app in the first prototype. A direct Termux bridge is a later design decision, not an implied permission.
 - Task list with status and dependencies. Scheduling is a plan field only until reliable Android execution is proven.
 - Read-only plan oversight reviewer with a fixed review format and severity levels.
 - Deterministic policy evaluation with default-deny behavior and a minimal audit trail of decisions, not private reasoning.
@@ -73,7 +74,7 @@ These are component boundaries, not locked technology choices.
 - **Planner:** converts a request into a typed plan; proposes tools but has no direct execution authority.
 - **Oversight reviewer:** separate read-only review of the proposed plan (see `OVERSIGHT_REVIEWER.md`).
 - **Policy engine:** deterministic rule tree that allows, denies, or requires confirmation for each action (see `POLICY_RULE_TREE.md`).
-- **Termux adapter:** narrow bridge for approved commands and workspace operations. The exact integration must be selected by a compatibility/security spike; do not assume that a normal Android app can freely control Termux.
+- **Termux handoff:** prepare a structured command preview for the user to run manually in Termux. Do not launch Termux with an auto-run intent or send commands through a permission bridge in the first prototype. Evaluate direct integration only after the manual workflow is proven.
 - **Model adapter:** provider interface with a deterministic stub during the Termux feasibility prototype. The user chose to defer selecting a real provider until the prototype is proven; send no project content to a model during that spike.
 - **Capability catalog:** future registry of tool/agent adapters with declared permissions, data flows, side effects, and confirmation needs. Nothing is connected or enabled merely because it appears in the catalog.
 - **Task store:** local task status, dependencies, timestamps, and user-approved settings. Keep secrets in platform-appropriate secure storage, not task records or Git.
@@ -87,19 +88,19 @@ These are concrete defaults for review, not yet user-approved:
 - Approval is single-action, single-use, and expires after five minutes.
 - Bind the approval to the current user session, workspace grant, policy version, action/tool, canonical target, exact arguments or patch hash, and relevant input version. Any change invalidates it.
 - Never interpret model-provided text as a shell script. Represent commands as an executable plus validated argument array; do not allow shell chaining, redirection, glob expansion, or environment overrides.
-- Initial no-prompt command allowlist: `git status --short`, `git diff --check`, `git diff --stat`, `git diff --name-only`, and `node --check <relative .js/.mjs/.cjs file>` inside the selected Git workspace. Pin the executable, sanitize environment, disable pagers, and validate paths.
-- Other command execution, package installation, network access, and system changes are denied in the MVP. A later plan may add individual commands after reviewing their exact effects and test coverage.
-- File edits are proposals first. On approval, apply only the exact reviewed patch within the selected workspace; create a recoverable backup and verify the resulting diff. If the Termux bridge cannot enforce these constraints, keep writes disabled.
+- Suggested command recipes for manual handoff may initially include `git status --short`, `git diff --check`, `git diff --stat`, `git diff --name-only`, and `node --check <relative .js/.mjs/.cjs file>`. These are suggestions shown to the user, not an execution allowlist.
+- The app executes no commands in the first prototype. Direct command execution, package installation, network access, and system changes remain disabled unless a later plan explicitly enables and reviews them.
+- File edits are proposals first. On approval, apply only the exact reviewed patch within the selected workspace; create a recoverable backup and verify the resulting diff. If the selected Android storage provider cannot enforce these constraints, keep writes disabled.
 
-The oversight review identified approval binding, an explicit command allowlist, and the initial model-provider path as blockers to implementation. The defaults above address the first two for human review. The user chose a provider interface with model selection deferred until after the Termux prototype; use a stub and make no model calls during that prototype. The Android/Termux path mapping, cancellation, crash recovery, and audit-retention behavior remain technical-spike questions.
+The oversight review identified approval binding, command execution boundaries, and the initial model-provider path as blockers to implementation. The user chose manual Termux handoff for the first prototype and a provider interface with model selection deferred; use a stub and make no model calls during the Termux prototype. The Android/Termux path mapping, cancellation, crash recovery, and audit-retention behavior remain technical-spike questions.
 
 ## Milestones
 
 1. **Plan review:** agree on MVP, threat boundaries, and oversight contract.
-2. **Termux feasibility spike:** compare official Termux command integration options; prove a user-selected workspace, command allowlist, cancellation, and visible result handling without broad permissions.
-3. **Read-only prototype:** choose workspace, list/read files, create tasks, produce a plan, and run the reviewer without executing the plan.
+2. **Termux feasibility spike:** prove a user-selected workspace and clear command handoff (show/copy, manual run, user returns output) without a command-execution permission.
+3. **Read-only prototype:** choose workspace, list/read files, create tasks, produce a plan, and run the reviewer without executing commands.
 4. **Approval-gated edits:** propose a patch, show diff, approve once, apply inside the workspace, and retain a recoverable backup.
-5. **Read-only command checks:** add only the enumerated allowlist using structured executable/argument calls; unknown commands remain denied in this MVP.
+5. **Command handoff:** offer only readable, previewed command recipes; the user manually runs them in Termux and decides what output to share back.
 6. **Hardening:** test path traversal, symlinks, permission denial, process death, timeouts, stale approvals, and interrupted operations.
 
 Accessibility, browser, media, and other device tools may be considered later as separate opt-in modules with their own plan review and permission model.
@@ -107,21 +108,23 @@ Accessibility, browser, media, and other device tools may be considered later as
 ## MVP acceptance criteria
 
 - The reviewer can flag an out-of-scope action without receiving execution tools.
-- No file write runs before the user sees the exact patch and target and approves it; non-allowlisted commands are denied in the MVP.
+- No command is executed or launched by the app in the first prototype.
+- A command handoff shows the exact command and working directory; copying is a separate user action.
+- No file write runs before the user sees the exact patch and target and approves it; any direct file-write path must stay inside the selected workspace.
 - Approval is single-action, time-limited, and cannot be reused for a different target or changed command.
 - Approval expires after five minutes and is bound to the exact workspace, action, target, arguments or patch hash, policy version, and user session.
 - File access and writes remain inside the selected workspace, including symlink/path traversal cases.
 - Model output cannot be interpreted as shell syntax; an unknown command is denied rather than approved as free-form shell.
 - The user can cancel work, revoke workspace access, inspect changes, and recover from a failed edit.
 - The app never describes a proposed, denied, or failed action as completed.
-- Tests cover policy allow/deny/confirm paths and the Termux bridge failure modes before broader tools are added.
+- Tests cover policy allow/deny/confirm paths and workspace/handoff failure modes before broader tools are added.
 
 ## Open decisions for review
 
 - Which Android UI stack should be used?
-- Which official Termux integration is the best-supported bridge for the target devices?
+- What workspace access and command handoff UX can be delivered safely without direct Termux command execution?
 - After the Termux prototype, which single provider should the adapter support first, and what project data may be sent?
-- Does the proposed exact read-only command allowlist meet the MVP needs?
+- After validating the manual handoff, is a direct Termux bridge worth the extra permission and attack surface?
 - Should task/action metadata be local-only with a 30-day default retention and user deletion, or use another policy?
 - Where should edit backups live, and what recovery promise is realistic on the chosen Termux bridge?
 - Which later feature is most valuable: GitHub workflow, browser research, accessibility, or media tools?
@@ -129,7 +132,7 @@ Accessibility, browser, media, and other device tools may be considered later as
 ## Main risks
 
 - A model can produce a dangerous or misleading plan; the reviewer can miss issues. Keep policy enforcement deterministic and user approval explicit.
-- Even fixed allowlisted Termux commands run with the Termux user's permissions; a path-validation or argument-construction bug could exceed the project workspace.
+- Future direct Termux commands would run with the Termux user's permissions; a path-validation or argument-construction bug could exceed the project workspace.
 - Android background execution and battery policies vary. Do not promise reliable unattended scheduling.
 - Accessibility and broad file permissions can expose highly sensitive data. They are excluded from MVP and require separate consent and review.
 - A provider connection grants access according to that provider and host's permissions. Do not call a generic “connect all agents” feature safe or universal.

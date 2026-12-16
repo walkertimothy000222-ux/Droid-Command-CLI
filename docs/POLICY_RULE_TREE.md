@@ -27,14 +27,14 @@ If two rules conflict, choose the more restrictive result. If no rule matches, d
 | Read files outside the selected workspace | Deny |
 | Propose a code change | Allow; do not write yet |
 | Apply a proposed patch | Require a fresh preview and one-time user approval bound to the exact patch hash and target |
-| Run `git status --short`, `git diff --check`, `git diff --stat`, `git diff --name-only` | Allow only in the selected Git workspace, through fixed executable/argument arrays and a sanitized environment |
-| Run `node --check <relative .js/.mjs/.cjs file>` | Allow only for an existing file inside the selected workspace |
-| Run any other command | Deny in MVP; no free-form shell approval |
+| Prepare a command recipe for Termux | Show exact command and working directory; user must explicitly copy it and run it manually |
+| Launch Termux or execute a command through an Android intent/permission bridge | Deny in first prototype |
+| Run a command inside Xynnyx | Deny in first prototype |
 | Install packages, change system settings, use root, or access credentials | Deny in MVP |
 | Network access or external service calls | Deny unless a separately approved integration and scope exist |
 | Accessibility, screen capture, input injection, media, contacts, or messages | Disabled in MVP |
 
-Never pass model-produced text to a shell parser. Build subprocess calls from a pinned executable and validated argument array; do not permit shell chaining, redirection, glob expansion, or caller-controlled environment variables. If the Termux bridge cannot enforce these constraints, keep command execution disabled.
+The first prototype does not execute commands, so it has no command execution allowlist. For a displayed command recipe, validate that paths and working directory refer to the selected workspace, show the full text, and require a deliberate copy action. Do not auto-launch Termux, inject input, or copy to the clipboard in the background. Never present a displayed recipe as executed. Any future bridge must use a pinned executable and validated argument array—not model text sent to a shell parser—and receive a separate plan review.
 
 ## Approval requirements
 
