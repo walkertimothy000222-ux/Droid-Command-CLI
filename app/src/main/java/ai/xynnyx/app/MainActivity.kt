@@ -15,8 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Build
-import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
 
 private enum class DashboardTab(val label: String, val icon: ImageVector) {
     Overview("Overview", Icons.Outlined.Home),
-    Projects("Projects", Icons.Outlined.Folder),
+    Projects("Projects", Icons.Outlined.Star),
     Tools("Tools", Icons.Outlined.Build),
 }
 
