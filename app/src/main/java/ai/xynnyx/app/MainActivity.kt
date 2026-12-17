@@ -164,9 +164,9 @@ private fun OverviewScreen(
         OverviewCard(
             title = "Projects",
             message = if (workspaceSelected) {
-                "A workspace is selected with read-only access. Manage it in Projects."
+                "Read-only workspace connected."
             } else {
-                "No workspace selected. Choose a folder in Projects to grant read-only access."
+                "No workspace selected. Choose a folder in Projects."
             },
         )
         OverviewCard(

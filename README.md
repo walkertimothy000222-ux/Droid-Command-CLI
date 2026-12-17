@@ -34,8 +34,6 @@ CI also compiles the Compose instrumentation-test sources with `compileDebugAndr
 
 The current build uses application ID `ai.xynnyx.app`, minimum API 29 (Android 10), target API 36, and compile API 36. Device installation and SAF runtime behavior still need verification. Confirm SDK settings before any public release.
 
-GitHub is used to host the source and build artifacts only. The installed APK does not sign in to GitHub, download code from the repository, or require GitHub to run. The workspace picker uses Android's system-granted read-only folder access; no whole-device storage permission is requested. Website or model-provider access is not enabled.
-
 Pull requests run the Android CI workflow, which builds, lints, and uploads a debug APK. Request a separate Copilot code review on the pull request if your account has access; its availability and usage limits depend on your plan. No AI API key is used by CI. See [the Android reviewer contract](docs/ANDROID_REVIEWER.md).
 
 ## Design documents

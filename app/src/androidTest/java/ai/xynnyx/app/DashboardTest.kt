@@ -47,10 +47,7 @@ class DashboardTest {
     @Test
     fun projectsTabOffersReadOnlyWorkspaceSelection() {
         composeRule.onNodeWithTag("tab-projects").performClick()
-        composeRule.onNodeWithText("Choose workspace folder").assertIsDisplayed()
-        composeRule.onNodeWithText(
-            "Choose one folder using Android's system picker. Access is read-only and can be removed here.",
-        ).assertIsDisplayed()
+        composeRule.onNodeWithText("Choose folder").assertIsDisplayed()
     }
 
     @Test

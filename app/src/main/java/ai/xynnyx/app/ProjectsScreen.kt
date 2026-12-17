@@ -41,7 +41,7 @@ internal fun ProjectsScreen(
     var statusMessage by remember {
         mutableStateOf(
             if (initialAccessWasRevoked) {
-                "Saved folder access is no longer available. Choose the folder again."
+                "Access revoked. Choose again."
             } else {
                 null
             },
@@ -52,18 +52,18 @@ internal fun ProjectsScreen(
     val scope = rememberCoroutineScope()
     val folderPicker = rememberLauncherForActivityResult(ReadOnlyTreePickerContract()) { uri ->
         if (uri == null) {
-            statusMessage = "Folder selection cancelled. Existing access is unchanged."
+            statusMessage = null
         } else {
             try {
                 workspaceAccess.persistReadOnlyAccess(uri)
                 onSelectedUriChange(uri)
                 listedItems = emptyList()
-                statusMessage = "Read-only access granted to the selected folder."
+                statusMessage = null
             } catch (_: SecurityException) {
-                statusMessage = "Android could not retain read access. Choose the folder again."
+                statusMessage = "Can't grant read access."
             } catch (_: IllegalStateException) {
                 requiresRestart = true
-                statusMessage = "Workspace access could not be saved. Restart the app before trying again."
+                statusMessage = "Restart to finish setup."
             }
         }
     }
@@ -77,29 +77,20 @@ internal fun ProjectsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Projects", style = MaterialTheme.typography.headlineMedium)
-        Text(
-            "Choose one folder using Android's system picker. Access is read-only and can be removed here.",
-            style = MaterialTheme.typography.bodyLarge,
-        )
         if (selectedUri == null) {
             Button(
                 enabled = !isLoading && !requiresRestart,
                 onClick = { folderPicker.launch(null) },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Choose workspace folder")
+                Text("Choose folder")
             }
         }
 
         selectedUri?.let { uri ->
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Workspace selected", style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        "Only read access is retained. The app does not read file contents or make changes. Remove this access before selecting a different folder.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    Text("Workspace · Read-only", style = MaterialTheme.typography.titleMedium)
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(
                         enabled = !isLoading,
@@ -112,38 +103,37 @@ internal fun ProjectsScreen(
                                         workspaceAccess.listImmediateChildren(uri)
                                     }
                                     statusMessage = if (listedItems.isEmpty()) {
-                                        "This folder has no visible items."
+                                        "No items."
                                     } else {
-                                        "Showing immediate names only; file contents were not read."
+                                        null
                                     }
                                 } catch (_: SecurityException) {
                                     listedItems = emptyList()
                                     try {
                                         workspaceAccess.revokeReadOnlyAccess(uri)
                                         onSelectedUriChange(null)
-                                        statusMessage = "Folder access was revoked. Choose the folder again."
+                                        statusMessage = "Access revoked. Choose again."
                                     } catch (_: SecurityException) {
                                         statusMessage =
-                                            "Folder access failed and could not be revoked. Remove access here or try again."
+                                            "Can't read folder. Remove access or retry."
                                     } catch (_: IllegalStateException) {
                                         onSelectedUriChange(null)
                                         requiresRestart = true
-                                        statusMessage =
-                                            "Folder access was removed, but saved state needs reconciliation. Restart the app."
+                                        statusMessage = "Restart to finish removing access."
                                     }
                                 } catch (_: FileNotFoundException) {
-                                    statusMessage = "This folder is unavailable. Choose it again or remove access."
+                                    statusMessage = "Folder unavailable."
                                 } catch (_: IllegalArgumentException) {
-                                    statusMessage = "Android could not list this folder. Choose it again."
+                                    statusMessage = "Can't list folder."
                                 } catch (_: UnsupportedOperationException) {
-                                    statusMessage = "This folder provider does not support listing."
+                                    statusMessage = "Can't list folder."
                                 } finally {
                                     isLoading = false
                                 }
                             }
                         },
                     ) {
-                        Text(if (isLoading) "Loading…" else "List immediate items")
+                        Text(if (isLoading) "Loading…" else "Browse items")
                     }
                     Button(
                         enabled = !isLoading,
@@ -152,19 +142,18 @@ internal fun ProjectsScreen(
                                 workspaceAccess.revokeReadOnlyAccess(uri)
                                 onSelectedUriChange(null)
                                 listedItems = emptyList()
-                                statusMessage = "Workspace access removed."
+                                statusMessage = null
                             } catch (_: SecurityException) {
-                                statusMessage = "Android could not remove access. Try again."
+                                statusMessage = "Can't remove access."
                             } catch (_: IllegalStateException) {
                                 onSelectedUriChange(null)
                                 requiresRestart = true
                                 listedItems = emptyList()
-                                statusMessage =
-                                    "Workspace access was removed, but saved state needs reconciliation. Restart the app."
+                                statusMessage = "Restart to finish removing access."
                             }
                         },
                     ) {
-                        Text("Remove workspace access")
+                        Text("Remove access")
                     }
                 }
             }
