@@ -34,6 +34,8 @@ If two rules conflict, choose the more restrictive result. If no rule matches, d
 | Network access or external service calls | Deny unless a separately approved integration and scope exist |
 | Accessibility, screen capture, input injection, media, contacts, or messages | Disabled in MVP |
 
+The initial SAF workspace spike requests and retains read access only. It lists at most 100 immediate child names on explicit user action; it does not read file contents, recurse into subfolders, or write. No broad storage permission is declared.
+
 The first prototype does not execute commands, so it has no command execution allowlist. For a displayed command recipe, validate that paths and working directory refer to the selected workspace, show the full text, and require a deliberate copy action. Do not auto-launch Termux, inject input, or copy to the clipboard in the background. Never present a displayed recipe as executed. Any future bridge must use a pinned executable and validated argument array—not model text sent to a shell parser—and receive a separate plan review.
 
 ## Approval requirements

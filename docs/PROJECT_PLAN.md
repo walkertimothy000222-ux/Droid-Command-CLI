@@ -105,7 +105,7 @@ The planner, reviewer, policy engine, and executor should have separate interfac
 - Do not copy code or assets from reference projects. Implement Xynnyx independently. Any future dependency requires a separate license, maintenance, security, and necessity review.
 - Label sources as reviewed or queued. Do not treat an unreviewed link or an agent summary as verified fact.
 - Begin with a minimal Android shell that builds and installs as an APK before layering in the agent. Pin the JDK, Gradle wrapper, Android Gradle Plugin, SDK, and Build Tools after the documentation review.
-- **Proposed stack, pending review:** native Kotlin with Jetpack Compose and Gradle. This keeps Android permission/UI behavior explicit and avoids introducing a cross-platform layer for an Android-only first release.
+- **Selected Android stack:** native Kotlin with Jetpack Compose and Gradle. The user approved this stack to keep Android permission/UI behavior explicit without a cross-platform layer.
 - For direct distribution, keep release signing material out of Git, verify the artifact signature and checksum, and preserve the same signing identity for updates. The exact Android-version sideload and update instructions need source verification before release.
 
 ## Proposed approval and execution contract
@@ -119,7 +119,7 @@ These are concrete defaults for review, not yet user-approved:
 - The app executes no commands in the first prototype. Direct command execution, package installation, network access, and system changes remain disabled unless a later plan explicitly enables and reviews them.
 - File edits are proposals first. On approval, apply only the exact reviewed patch within the selected workspace; create a recoverable backup and verify the resulting diff. If the selected Android storage provider cannot enforce these constraints, keep writes disabled.
 
-The oversight review identified approval binding, command execution boundaries, and the initial model-provider path as blockers to implementation. The user chose manual Termux handoff for the first prototype, a provider interface with model selection deferred, and Kotlin with Jetpack Compose for the Android app. Use a stub and make no model calls during the Termux prototype. Android workspace/provider behavior, cancellation, crash recovery, patch backup and restore, and audit-retention behavior remain technical-spike questions.
+The oversight review identified approval binding, command execution boundaries, and the initial model-provider path as blockers to implementation. The user chose manual Termux handoff for the first prototype, a provider interface with model selection deferred, Kotlin with Jetpack Compose for Android, and Android's system folder picker with a persistent read-only grant. The initial workspace spike requests read access only, lists immediate item names on demand, and does not read file contents or write. Provider behavior still needs device verification. Backup/recovery, interrupted writes, and audit-retention behavior remain open; make no model calls during the Termux prototype.
 
 ## Approval-gated edit lifecycle
 
@@ -142,7 +142,7 @@ Approval authorizes only the displayed file patch; it does not authorize a shell
 
 1. **Documentation and plan review:** verify platform constraints, dashboard scope, task-planning flow, approval contract, code-review gate, and out-of-scope capabilities.
 2. **Minimal APK foundation:** use native Kotlin, Jetpack Compose, and Gradle; pin the toolchain after documentation review; build on a workstation or CI runner and install a self-authored debug APK manually on an emulator and target device. An on-device Termux build is a separate experiment, not a prerequisite.
-3. **Workspace and handoff feasibility:** test user-selected workspace access, cancellation, path/symlink boundaries, and the dashboard's user-driven Termux handoff (show/copy, manual run, user returns output) without command-execution permission.
+3. **Workspace and handoff feasibility (in progress):** implement and device-test user-selected read-only SAF access, cancellation, permission revocation, and reads scoped to the selected folder; test path/symlink boundaries and the dashboard's user-driven Termux handoff (show/copy, manual run, user returns output) without command-execution permission.
 4. **Dashboard and read-only planning:** implement the dashboard, project selection, task list, structured plans, and read-only oversight review; no file writes or command execution.
 5. **Approval-gated edits:** prove the full draft-review-preview-approve-apply-verify-recover lifecycle. Keep writes disabled until workspace scoping and backup/recovery are reliable.
 6. **Release rehearsal:** produce a signed release APK, verify signature/checksum, test clean install and same-signer upgrade, and rehearse direct distribution without Play Store.
@@ -166,7 +166,7 @@ Accessibility, browser, media, and other device tools may be considered later as
 
 ## Open decisions for review
 
-- Which Android workspace access mechanism provides the required scope and reliable read/write behavior?
+- Does the selected SAF provider reliably enforce the read-only, selected-folder scope across supported Android versions?
 - Where should edit backups live, and what recovery promise is realistic on the chosen storage provider?
 - What should happen to partial edits if Android kills the app during an apply operation?
 - What audit-metadata retention period is appropriate, and how should users inspect/delete it?
