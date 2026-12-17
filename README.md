@@ -8,7 +8,7 @@ An Android-first personal agent that can help plan and carry out developer tasks
 
 Follow these steps in order. Keep the project plan in draft until its open decisions are reviewed and approved. Do not enable file writes, command execution, provider calls, or new Android permissions ahead of that approval.
 
-1. **Set the supported Android floor:** The app must run on Android 10 or newer (API 29+). `minSdk` and this README now specify API 29; verify with a build and lint, then smoke-test on an Android 10+ device.
+1. **Set the supported Android floor:** Complete. The app must run on Android 10 or newer (API 29+); `minSdk` and this README specify API 29, and CI build/lint passed. Physical-device smoke testing remains in step 4.
 2. **Resolve plan decisions:** Confirm the Kotlin/Jetpack Compose stack and decide the workspace access approach, backup and recovery behavior, interrupted-write handling, and audit-data retention. Keep model/provider selection deferred unless separately approved.
 3. **Prove read-only workspace access:** Add a user-selected folder flow with no whole-device access. Test selection, cancellation, permission revocation, and that reads stay within the granted workspace. Keep writes and command execution disabled.
 4. **Make verification representative:** Update CI and project-plan documentation so they accurately distinguish build/lint checks from instrumentation tests. Add a reliable way to compile and run the Compose tests, then smoke-test installation on an Android 10+ device.
