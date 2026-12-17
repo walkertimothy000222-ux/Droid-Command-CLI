@@ -134,7 +134,7 @@ Approval authorizes only the displayed file patch; it does not authorize a shell
 
 ## Android build and code-review gate
 
-- Every pull request and push to `main` runs Android lint, Compose UI tests on an emulator, and a debug APK build in GitHub Actions; the APK is retained as a short-lived artifact. The workflow uses read-only repository permissions and no model API key.
+- Every pull request and push to `main` runs Android lint, compiles the Compose instrumentation-test sources, and builds a debug APK in GitHub Actions; the APK is retained as a short-lived artifact. The hosted workflow does not run instrumentation tests because the available Linux runner cannot boot the Android emulator reliably. Run `connectedDebugAndroidTest` on a connected emulator or device before treating UI behavior as verified. The workflow uses read-only repository permissions and no model API key.
 - A separate Android-focused reviewer follows `docs/ANDROID_REVIEWER.md` and `.github/copilot-instructions.md`. Copilot review may be requested on a pull request if available to the account; it is advisory and may have plan limits.
 - Require green CI and human approval before merging. Review findings must cite concrete file/line evidence, and unresolved behavior must be marked for emulator/device testing. No reviewer can guarantee that code has zero defects.
 
