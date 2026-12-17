@@ -2,19 +2,33 @@
 
 An Android-first personal agent that can help plan and carry out developer tasks through Termux, with a human-readable plan and explicit approval gates.
 
-**Stage:** MVP plan is under review. The first oversight pass returned `REVISE`; provider strategy is to use an interface and defer model selection until the Termux prototype. No model calls or device-control features are enabled in that prototype.
+**Stage:** Minimal Android dashboard shell scaffolded; device install is not yet verified. The Android CI workflow builds, lints, and packages a debug APK. The project plan remains under review. Provider strategy is a replaceable interface with model selection deferred; this shell makes no model calls and has no workspace, network, or device-control access.
 
-## First milestone
+## Current shell
 
-- Coding help in a user-selected project workspace, with commands prepared for the user to run in Termux.
-- A task manager for plans, dependencies, and progress.
-- A separate, read-only oversight reviewer that checks plans for scope, risk, permissions, and missing steps.
-- A deterministic policy/rule tree that gates tool actions; the user, not either agent, grants approval.
+- Dashboard-led home screen with Overview, Projects, and Tools destinations.
+- A visible New task entry point that clearly explains planning is not connected yet.
+- No permissions, account setup, model provider, or command execution.
+
+## Build the starter APK
+
+The project uses Kotlin, Jetpack Compose, and Gradle. With JDK 17+ and Android SDK Platform 36 installed:
+
+```sh
+./gradlew lintDebug assembleDebug
+```
+
+With an emulator already running, also run `./gradlew connectedDebugAndroidTest` to execute the Compose UI tests. Emulator tests are not part of hosted CI because the available Linux runner cannot boot the Android emulator reliably. The first build should be installed and checked on a physical Android device before adding workspace or Termux integration.
+
+The starter uses application ID `ai.xynnyx.app`, minimum API 24, target API 36, and compile API 36 as provisional build settings. Confirm these before any public release.
+
+Pull requests run the Android CI workflow, which builds, lints, and uploads a debug APK. Request a separate Copilot code review on the pull request if your account has access; its availability and usage limits depend on your plan. No AI API key is used by CI. See [the Android reviewer contract](docs/ANDROID_REVIEWER.md).
 
 ## Design documents
 
 - [Project plan](docs/PROJECT_PLAN.md)
 - [Plan oversight reviewer](docs/OVERSIGHT_REVIEWER.md)
+- [Android implementation reviewer](docs/ANDROID_REVIEWER.md)
 - [Permission and rule tree](docs/POLICY_RULE_TREE.md)
 - [Research sourcebook](docs/RESEARCH_SOURCEBOOK.md)
 - [Tools to add](docs/TOOLS_TO_ADD.md)

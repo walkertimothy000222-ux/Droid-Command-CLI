@@ -1,0 +1,41 @@
+package ai.xynnyx.app
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class DashboardTest {
+    @get:Rule
+    val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun overviewShowsSafeStarterState() {
+        composeRule.onNodeWithText("Your overview").assertIsDisplayed()
+        composeRule.onNodeWithText("No workspace selected. Project access will be granted by you.")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun newTaskExplainsThatPlanningIsNotConnected() {
+        composeRule.onNodeWithText("New task").performClick()
+        composeRule.onNodeWithText("Planning is not connected yet").assertIsDisplayed()
+        composeRule.onNodeWithText(
+            "This starter screen does not read project files, contact a model, or run commands.",
+        ).assertIsDisplayed()
+    }
+
+    @Test
+    fun toolsTabKeepsTerminalOptional() {
+        composeRule.onNodeWithTag("tab-tools").performClick()
+        composeRule.onNodeWithText(
+            "Terminal and other tools will be optional. This starter does not run commands.",
+        ).assertIsDisplayed()
+    }
+}
