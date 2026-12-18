@@ -30,6 +30,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -40,9 +41,14 @@ import androidx.compose.ui.unit.dp
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val workspaceAccess = WorkspaceAccess(this)
+        val initialWorkspace = workspaceAccess.load()
         setContent {
             MaterialTheme {
-                XynnyxApp()
+                XynnyxApp(
+                    workspaceAccess = workspaceAccess,
+                    initialWorkspace = initialWorkspace,
+                )
             }
         }
     }
@@ -55,9 +61,15 @@ private enum class DashboardTab(val label: String, val icon: ImageVector) {
 }
 
 @Composable
-private fun XynnyxApp() {
+private fun XynnyxApp(
+    workspaceAccess: WorkspaceAccess,
+    initialWorkspace: WorkspaceSnapshot,
+) {
     var selectedTab by rememberSaveable { mutableStateOf(DashboardTab.Overview) }
     var showPlanningNotice by rememberSaveable { mutableStateOf(false) }
+    var selectedWorkspaceUri by remember(initialWorkspace.uri) {
+        mutableStateOf(initialWorkspace.uri)
+    }
 
     Scaffold(
         bottomBar = {
@@ -83,12 +95,15 @@ private fun XynnyxApp() {
             DashboardTab.Overview -> OverviewScreen(
                 contentPadding = contentPadding,
                 onNewTask = { showPlanningNotice = true },
+                workspaceSelected = selectedWorkspaceUri != null,
             )
 
-            DashboardTab.Projects -> PlaceholderScreen(
+            DashboardTab.Projects -> ProjectsScreen(
                 contentPadding = contentPadding,
-                title = "Projects",
-                message = "Choose a project workspace when workspace access is ready.",
+                workspaceAccess = workspaceAccess,
+                selectedUri = selectedWorkspaceUri,
+                initialAccessWasRevoked = initialWorkspace.accessWasRevoked,
+                onSelectedUriChange = { selectedWorkspaceUri = it },
             )
 
             DashboardTab.Tools -> PlaceholderScreen(
@@ -119,6 +134,7 @@ private fun XynnyxApp() {
 private fun OverviewScreen(
     contentPadding: PaddingValues,
     onNewTask: () -> Unit,
+    workspaceSelected: Boolean,
 ) {
     Column(
         modifier = Modifier
@@ -148,7 +164,11 @@ private fun OverviewScreen(
         )
         OverviewCard(
             title = "Projects",
-            message = "No workspace selected. Project access will be granted by you.",
+            message = if (workspaceSelected) {
+                "Read-only workspace connected."
+            } else {
+                "No workspace selected. Choose a folder in Projects."
+            },
         )
         OverviewCard(
             title = "Up next",

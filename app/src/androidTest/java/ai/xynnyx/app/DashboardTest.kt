@@ -1,11 +1,16 @@
 package ai.xynnyx.app
 
+import android.app.Activity
+import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,5 +42,24 @@ class DashboardTest {
         composeRule.onNodeWithText(
             "Terminal and other tools will be optional. This starter does not run commands.",
         ).assertIsDisplayed()
+    }
+
+    @Test
+    fun projectsTabOffersReadOnlyWorkspaceSelection() {
+        composeRule.onNodeWithTag("tab-projects").performClick()
+        composeRule.onNodeWithText("Choose folder").assertIsDisplayed()
+    }
+
+    @Test
+    fun workspacePickerRequestsOnlyReadAccessAndHandlesCancellation() {
+        val contract = ReadOnlyTreePickerContract()
+        val intent = contract.createIntent(composeRule.activity, null)
+
+        assertEquals(Intent.ACTION_OPEN_DOCUMENT_TREE, intent.action)
+        assertTrue(intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        assertTrue(intent.flags and Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION != 0)
+        assertTrue(intent.flags and Intent.FLAG_GRANT_PREFIX_URI_PERMISSION != 0)
+        assertEquals(0, intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        assertNull(contract.parseResult(Activity.RESULT_CANCELED, null))
     }
 }
