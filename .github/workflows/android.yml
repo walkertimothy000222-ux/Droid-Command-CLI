@@ -40,7 +40,7 @@ jobs:
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Build and lint
-        run: ./gradlew --no-daemon lintDebug assembleDebug
+        run: ./gradlew --no-daemon lintDebug compileDebugAndroidTestKotlin assembleDebug
 
       - name: Upload debug APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
